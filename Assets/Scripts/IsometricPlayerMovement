@@ -1,0 +1,39 @@
+// Unity C# Script: 2D Isometric Character Movement (Rigidbody2D & Collider2D compatible)
+using UnityEngine;
+
+public class PLayerMovement : MonoBehaviour
+{
+    [Header("Movement Settings")]
+    public float moveSpeed = 5f;
+
+    private Rigidbody2D rb;
+    private Vector2 movementInput;
+
+    // Isometric directions: X = right/left, Y = up/down
+    private static readonly Vector2 isoRight = new Vector2(1, 0.5f).normalized;
+    private static readonly Vector2 isoUp = new Vector2(-1, 0.5f).normalized;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        if (rb == null)
+        {
+            Debug.LogError("PLayerMovement requires a Rigidbody2D component.");
+        }
+    }
+
+    void Update()
+    {
+        // Get input (WASD or Arrow keys)
+        float horizontal = Input.GetAxisRaw("Horizontal");
+        float vertical = Input.GetAxisRaw("Vertical");
+        movementInput = new Vector2(horizontal, vertical).normalized;
+    }
+
+    void FixedUpdate()
+    {
+        // Convert input to isometric direction
+        Vector2 isoMove = (isoRight * movementInput.x + isoUp * movementInput.y) * moveSpeed;
+        rb.velocity = isoMove;
+    }
+}
